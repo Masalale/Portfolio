@@ -73,66 +73,71 @@ export function HorizontalWorkReel() {
         const cards = track.querySelectorAll(".work-card");
         if (cards.length === 0) return;
 
-        const firstCard = cards[0] as HTMLElement;
-        const cardWidth = firstCard.offsetWidth;
-        const gap = parseFloat(getComputedStyle(track).gap) || 0;
-        const viewportCenter = window.innerWidth / 2;
-        const cardCenter = cardWidth / 2;
+        // The pinned horizontal reel is desktop-only. At 768px and below the CSS
+        // stacks the cards vertically, and a pin there only adds empty scroll
+        // height after the last card. matchMedia also undoes the pin and the
+        // track offset if the window is resized across the breakpoint.
+        const mm = gsap.matchMedia();
+        mm.add("(min-width: 769px)", () => {
+            const firstCard = cards[0] as HTMLElement;
+            const cardWidth = firstCard.offsetWidth;
+            const gap = parseFloat(getComputedStyle(track).gap) || 0;
+            const viewportCenter = window.innerWidth / 2;
+            const cardCenter = cardWidth / 2;
 
-        const initialOffset = viewportCenter - cardCenter;
-        const lastCardOffset = (cards.length - 1) * (cardWidth + gap);
-        const finalOffset = viewportCenter - cardCenter - lastCardOffset;
-        const scrollDistance = initialOffset - finalOffset;
+            const initialOffset = viewportCenter - cardCenter;
+            const lastCardOffset = (cards.length - 1) * (cardWidth + gap);
+            const finalOffset = viewportCenter - cardCenter - lastCardOffset;
+            const scrollDistance = initialOffset - finalOffset;
 
-        gsap.set(track, { x: initialOffset });
+            gsap.set(track, { x: initialOffset });
 
-        const scrollTween = gsap.to(track, {
-            x: finalOffset,
-            ease: "none",
-            scrollTrigger: {
-                trigger: section,
-                start: "top top",
-                end: () => `+=${scrollDistance}`,
-                pin: true,
-                scrub: 1,
-                invalidateOnRefresh: true,
-                anticipatePin: 1,
-            },
-        });
-
-        if (title) {
-            gsap.to(title, {
-                opacity: 0,
-                y: -50,
+            const scrollTween = gsap.to(track, {
+                x: finalOffset,
+                ease: "none",
                 scrollTrigger: {
                     trigger: section,
                     start: "top top",
-                    end: "top -10%",
-                    scrub: true,
+                    end: () => `+=${scrollDistance}`,
+                    pin: true,
+                    scrub: 1,
+                    invalidateOnRefresh: true,
+                    anticipatePin: 1,
                 },
             });
-        }
 
-        cards.forEach((card) => {
-            const img = card.querySelector(".work-card-img") as HTMLElement;
-            if (img) {
-                gsap.to(img, {
-                    objectPosition: "0% center",
-                    ease: "none",
+            if (title) {
+                gsap.to(title, {
+                    opacity: 0,
+                    y: -50,
                     scrollTrigger: {
-                        trigger: card,
-                        containerAnimation: scrollTween,
-                        start: "left right",
-                        end: "right left",
+                        trigger: section,
+                        start: "top top",
+                        end: "top -10%",
                         scrub: true,
                     },
                 });
             }
+
+            cards.forEach((card) => {
+                const img = card.querySelector(".work-card-img") as HTMLElement;
+                if (img) {
+                    gsap.to(img, {
+                        objectPosition: "0% center",
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: card,
+                            containerAnimation: scrollTween,
+                            start: "left right",
+                            end: "right left",
+                            scrub: true,
+                        },
+                    });
+                }
+            });
         });
 
-        return () => {
-            ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-        };
+        return () => mm.revert();
     }, []);
 
     return (

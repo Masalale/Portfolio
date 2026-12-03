@@ -15,7 +15,7 @@ const basePath = process.env.NODE_ENV === 'production' ? '/Portfolio' : '';
 export const metadata: Metadata = {
   title: "Clarence Chomba",
   description:
-    "Clarence Ng'ang'a Chomba - Software Engineering Student with practical IT support and business operations experience.",
+    "Clarence Ngángá Chomba - Software Engineering Student with practical IT support and business operations experience.",
   icons: {
     icon: `${basePath}/images/logo.webp`,
   },
