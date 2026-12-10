@@ -24,14 +24,9 @@ function getMirrorChar(char: string): string {
   return MIRROR_MAP[char] || char;
 }
 
-function getOriginalChar(text: string, index: number): string {
-  return text[index];
-}
-
 export function HackerText({ text, className = "" }: HackerTextProps) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const [displayText, setDisplayText] = useState(text);
-  const [isHovered, setIsHovered] = useState(false);
 
   const animateToMirror = useCallback(() => {
     let iteration = 0;
@@ -99,12 +94,10 @@ export function HackerText({ text, className = "" }: HackerTextProps) {
   }, [text]);
 
   const handleMouseEnter = () => {
-    setIsHovered(true);
     animateToMirror();
   };
 
   const handleMouseLeave = () => {
-    setIsHovered(false);
     animateToOriginal();
   };
 

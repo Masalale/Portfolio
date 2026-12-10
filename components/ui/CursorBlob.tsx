@@ -149,14 +149,15 @@ export function CursorBlob() {
         window.addEventListener('scroll', handleScrollOrResize, { passive: true });
         window.addEventListener('resize', handleScrollOrResize);
 
+        // Look the About photo up lazily (and again if React swaps it out)
+        // instead of observing every DOM mutation in the page.
         let aboutImage: HTMLImageElement | null = null;
-        const findAboutImage = () => {
-            const aboutSection = document.getElementById('about');
-            if (aboutSection) aboutImage = aboutSection.querySelector('img');
+        const getAboutImage = () => {
+            if (!aboutImage || !aboutImage.isConnected) {
+                aboutImage = document.querySelector<HTMLImageElement>('#about img');
+            }
+            return aboutImage;
         };
-        findAboutImage();
-        const mutationObserver = new MutationObserver(findAboutImage);
-        mutationObserver.observe(document.body, { childList: true, subtree: true });
 
         const getFloatViewportPosition = () => {
             const aboutSection = document.getElementById('about');
@@ -214,8 +215,9 @@ export function CursorBlob() {
             blob.style.left = `${renderPos.current.x}px`;
             blob.style.top = `${renderPos.current.y}px`;
 
-            if (aboutImage) {
-                const rect = aboutImage.getBoundingClientRect();
+            const img = getAboutImage();
+            if (img) {
+                const rect = img.getBoundingClientRect();
                 const x = cursorPos.current.x;
                 const y = cursorPos.current.y;
 
@@ -246,7 +248,6 @@ export function CursorBlob() {
             window.removeEventListener('scroll', handleScrollOrResize);
             window.removeEventListener('resize', handleScrollOrResize);
             gsap.ticker.remove(tickerCallback);
-            mutationObserver.disconnect();
         };
     }, []); // Keep a single binding; refs carry live state
 
