@@ -1,11 +1,9 @@
-"use client";
-
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { gsap } from "gsap";
 import { ArrowDown, ArrowLeft, ExternalLink, Github, X } from "lucide-react";
 import type { Project } from "@/data/projects";
 import { getIcon } from "@/utils/getIcon";
+import { FILL_STYLE } from "@/lib/img";
 
 interface ProjectSlideshowProps {
     projects: Project[];
@@ -267,7 +265,15 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
                     className="slideshow-slide"
                     onClick={openDetail}
                 >
-                    <Image src={p.image} alt="" fill sizes="100vw" className="slideshow-img" priority={i === startIndex} />
+                    <img
+                        src={p.image.src}
+                        alt=""
+                        className="slideshow-img"
+                        style={FILL_STYLE}
+                        decoding="async"
+                        loading={i === startIndex ? "eager" : "lazy"}
+                        fetchPriority={i === startIndex ? "high" : undefined}
+                    />
                     <span className="slideshow-scrim" />
                 </div>
             ))}
@@ -298,7 +304,7 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
                             onClick={() => goTo(i, i > indexRef.current ? 1 : -1)}
                             aria-label={`Show ${p.title}`}
                         >
-                            <Image src={p.image} alt="" fill sizes="64px" />
+                            <img src={p.image.src} alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
                         </button>
                     ))}
                 </div>
@@ -371,7 +377,14 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
 
             <section className="pv-hero" data-pv-item>
                 <div className="pv-hero-media">
-                    <Image src={project.image} alt={project.title} fill sizes="62vw" className="pv-hero-img" />
+                    <img
+                        src={project.image.src}
+                        alt={project.title}
+                        className="pv-hero-img"
+                        style={FILL_STYLE}
+                        decoding="async"
+                        loading="lazy"
+                    />
                 </div>
                 <div className="pv-hero-info">
                     <span className="pv-category">{project.category}</span>
@@ -416,11 +429,14 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                     <section className="pv-gallery">
                         {images.slice(1).map((img, i) => (
                             <figure key={i} data-pv-item>
-                                <Image
-                                    src={img}
+                                <img
+                                    src={img.src}
                                     alt={`${project.title} screenshot ${i + 2}`}
-                                    sizes="(max-width: 768px) 100vw, 1100px"
-                                    style={{ width: "100%", height: "auto" }}
+                                    width={img.width}
+                                    height={img.height}
+                                    decoding="async"
+                                    loading="lazy"
+                                    style={{ color: "transparent", width: "100%", height: "auto" }}
                                 />
                             </figure>
                         ))}
@@ -435,7 +451,7 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                                 onClick={() => scrollToItem(i)}
                                 aria-label={`Go to screenshot ${i + 1}`}
                             >
-                                <Image src={img} alt="" fill sizes="56px" />
+                                <img src={img.src} alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
                             </button>
                         ))}
                     </nav>

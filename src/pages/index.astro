@@ -1,9 +1,31 @@
 ---
 import Base from "@/layouts/Base.astro";
 import Footer from "@/components/layout/Footer.astro";
+import { Navbar } from "@/components/layout/Navbar";
+import { Hero } from "@/components/sections/Hero";
+import { About } from "@/components/sections/About";
+import { Experience } from "@/components/sections/Experience";
+import { HorizontalWorkReel } from "@/components/sections/HorizontalWorkReel";
+import { Contact } from "@/components/sections/Contact";
+
+// Section colors for brand name color changes on scroll
+const sectionColors = [
+  "var(--burgundy)",
+  "var(--gold)",
+  "var(--burgundy)",
+  "var(--gold)",
+  "var(--burgundy)",
+];
 ---
 
 <Base>
-  <h1 class="page-title">Shell OK</h1>
+  <Navbar client:load sectionColors={sectionColors} />
+  <main>
+    <Hero client:load />
+    <About client:load />
+    <HorizontalWorkReel client:load />
+    <Experience client:load />
+    <Contact client:load />
+  </main>
   <Footer />
 </Base>

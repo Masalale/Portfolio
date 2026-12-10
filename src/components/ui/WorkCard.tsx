@@ -1,7 +1,5 @@
-"use client";
-
-import Image from "next/image";
 import type { Project } from "@/data/projects";
+import { FILL_STYLE } from "@/lib/img";
 
 interface WorkCardProps {
     project: Project;
@@ -26,13 +24,14 @@ export function WorkCard({ project, index, onOpen }: WorkCardProps) {
             aria-label={`Open ${project.title}`}
         >
             <span className="work-card-inner">
-                <Image
-                    src={project.image}
+                <img
+                    src={project.image.src}
                     alt=""
-                    fill
                     className="work-card-img"
-                    sizes="(max-width: 768px) 90vw, 40vh"
-                    priority={index < 3}
+                    style={FILL_STYLE}
+                    decoding="async"
+                    loading={index < 3 ? "eager" : "lazy"}
+                    fetchPriority={index < 3 ? "high" : undefined}
                 />
             </span>
             <span className="work-card-caption">{project.title}</span>

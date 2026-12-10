@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import { socialLinks } from "@/data/social";
 import { SocialLink } from "@/components/ui/SocialLink";

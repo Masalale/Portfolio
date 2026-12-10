@@ -1,6 +1,3 @@
-"use client";
-
-import Image from "next/image";
 import { useRef } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import profileImage from "@/assets/images/profile.jpg";
@@ -77,13 +74,15 @@ export function About() {
           </div>
           <div className="flex justify-center items-center">
             <div className="neon-card" id="aboutPhotoCard">
-              <Image
-                src={profileImage}
+              <img
+                src={profileImage.src}
                 alt="Clarence Chomba"
                 className="neon-img"
                 width={300}
                 height={375}
+                decoding="async"
                 loading="lazy"
+                style={{ color: "transparent" }}
               />
             </div>
           </div>

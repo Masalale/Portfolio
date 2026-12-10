@@ -1,11 +1,8 @@
-"use client";
-
-import { useLenis } from "@/components/providers/LenisProvider";
+import { getLenis } from "@/lib/smooth-scroll";
 
 export function ScrollHint() {
-  const { lenis } = useLenis();
-
   const handleClick = () => {
+    const lenis = getLenis();
     if (lenis) {
       lenis.scrollTo("#about", { duration: 1.2 });
     } else {

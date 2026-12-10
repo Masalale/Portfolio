@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 
@@ -280,7 +278,7 @@ export function CursorBlob() {
                     willChange: 'left, top, opacity',
                 }}
             />
-            <style jsx global>{`
+            <style>{`
         @keyframes rotate {
           from { rotate: 0deg; }
           50% { scale: 1 1.2; }

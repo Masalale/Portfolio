@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import { Font } from "astro:assets";
 import { withBase } from "../lib/with-base";
+import { CursorBlob } from "@/components/ui/CursorBlob";
 
 const description =
   "Clarence Ngángá Chomba - Software Engineering Student with practical IT support and business operations experience.";
@@ -20,6 +21,14 @@ const description =
     <Font cssVariable="--font-charima" />
   </head>
   <body>
+    <CursorBlob client:load />
     <slot />
+    <script>
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      import { getLenis } from "../lib/smooth-scroll";
+
+      getLenis();
+      window.addEventListener("load", () => ScrollTrigger.refresh());
+    </script>
   </body>
 </html>

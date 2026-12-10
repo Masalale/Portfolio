@@ -1,13 +1,11 @@
-"use client";
-
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects } from "@/data/projects";
 import { WorkCard } from "@/components/ui/WorkCard";
 import { ProjectSlideshow } from "@/components/ui/ProjectSlideshow";
-import { useLenis } from "@/components/providers/LenisProvider";
+import { getLenis } from "@/lib/smooth-scroll";
+import { FILL_STYLE } from "@/lib/img";
 import { Plus } from "lucide-react";
 
 if (typeof window !== "undefined") {
@@ -40,7 +38,6 @@ export function HorizontalWorkReel() {
     const travelStRef = useRef<ScrollTrigger | null>(null);
 
     const [open, setOpen] = useState<OpenState | null>(null);
-    const { lenis } = useLenis();
     const count = projects.length;
 
     const cardAt = (index: number) =>
@@ -52,11 +49,11 @@ export function HorizontalWorkReel() {
             const origin =
                 rect ?? (card?.querySelector(".work-card-inner") ?? card)?.getBoundingClientRect();
             if (!origin) return;
-            lenis?.stop();
+            getLenis()?.stop();
             document.body.style.overflow = "hidden";
             setOpen({ index, rect: origin });
         },
-        [lenis]
+        []
     );
 
     // Before the slideshow shrinks back into a card, move the page so that
@@ -66,6 +63,7 @@ export function HorizontalWorkReel() {
             const card = cardAt(index);
             if (!card) return null;
 
+            const lenis = getLenis();
             const scrollTo = (y: number) => {
                 if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
                 else window.scrollTo(0, y);
@@ -86,14 +84,14 @@ export function HorizontalWorkReel() {
             }
             return (card.querySelector(".work-card-inner") ?? card).getBoundingClientRect();
         },
-        [lenis, count]
+        [count]
     );
 
     const handleClosed = useCallback(() => {
         setOpen(null);
-        lenis?.start();
+        getLenis()?.start();
         document.body.style.overflow = "";
-    }, [lenis]);
+    }, []);
 
     useEffect(() => {
         const section = sectionRef.current;
@@ -167,6 +165,7 @@ export function HorizontalWorkReel() {
                 pin: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
+                refreshPriority: 1,
             });
 
             // Starts are anchored to the pin's own start: measured from the
@@ -324,7 +323,7 @@ export function HorizontalWorkReel() {
                     onClick={() => heroRef.current && openAt(0, heroRef.current.getBoundingClientRect())}
                     aria-label={`Open ${first.title}`}
                 >
-                    <Image src={first.image} alt="" fill sizes="100vw" className="work-hero-img" priority />
+                    <img src={first.image.src} alt="" className="work-hero-img" style={FILL_STYLE} decoding="async" loading="eager" fetchPriority="high" />
                     <span ref={heroScrimRef} className="work-hero-scrim" />
                 </button>
 
@@ -339,7 +338,7 @@ export function HorizontalWorkReel() {
                     <div ref={thumbsRef} className="work-thumbs" aria-hidden="true">
                         {projects.map((project) => (
                             <span key={project.slug} className="work-thumb">
-                                <Image src={project.image} alt="" fill sizes="64px" />
+                                <img src={project.image.src} alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
                             </span>
                         ))}
                     </div>

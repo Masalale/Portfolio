@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import { experience } from "@/data/experience";
 import { useScrollReveal } from "@/hooks/useScrollReveal";

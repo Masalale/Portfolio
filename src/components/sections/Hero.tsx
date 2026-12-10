@@ -1,14 +1,11 @@
-"use client";
-
-import { useLenis } from "@/components/providers/LenisProvider";
+import { getLenis } from "@/lib/smooth-scroll";
 import { ScrollHint } from "@/components/ui/ScrollHint";
 import { HackerText } from "@/components/ui/HackerText";
 
 export function Hero() {
-  const { lenis } = useLenis();
-
   const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+    const lenis = getLenis();
     if (lenis) {
       lenis.scrollTo("#contact", { duration: 1.5 });
     } else {
