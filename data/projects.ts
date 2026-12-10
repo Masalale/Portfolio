@@ -5,6 +5,24 @@ import votingSystemImage from "@/public/projects/voting-system.png";
 import braniacsImage from "@/public/projects/braniacs-website.png";
 import nalaImage from "@/public/projects/nala-ecommerce.png";
 import momentumImage from "@/public/projects/momentum-collective.png";
+import nalaWhy from "@/public/projects/gallery/nala-why.jpg";
+import nalaStory from "@/public/projects/gallery/nala-story.jpg";
+import nalaProcess from "@/public/projects/gallery/nala-process.jpg";
+import nalaShop from "@/public/projects/gallery/nala-shop.jpg";
+import braniacsChallenges from "@/public/projects/gallery/braniacs-challenges.jpg";
+import momentumAbout from "@/public/projects/gallery/momentum-about.jpg";
+import momentumServices from "@/public/projects/gallery/momentum-services.jpg";
+import momentumCourses from "@/public/projects/gallery/momentum-courses.jpg";
+import momentumApps from "@/public/projects/gallery/momentum-apps.jpg";
+import nycDashboard from "@/public/projects/gallery/nyc-dashboard.jpg";
+import nycTime from "@/public/projects/gallery/nyc-time.jpg";
+import nycPassengers from "@/public/projects/gallery/nyc-passengers.jpg";
+import nycPickups from "@/public/projects/gallery/nyc-pickups.jpg";
+import momoApiTest from "@/public/projects/gallery/momo-api-test.jpg";
+import voteResults from "@/public/projects/gallery/vote-results.jpg";
+import voteAdmin from "@/public/projects/gallery/vote-admin.jpg";
+import voteBallot from "@/public/projects/gallery/vote-vote.jpg";
+import voteCreate from "@/public/projects/gallery/vote-create.jpg";
 
 export interface Technology {
   name: string;
@@ -16,7 +34,9 @@ export interface Project {
   slug: string;
   description: string;
   category: "Full-Stack" | "Frontend" | "Backend" | "DevOps";
-  image: string | StaticImageData;
+  image: StaticImageData;
+  /** Extra screenshots shown in the project view, after the main image */
+  gallery?: StaticImageData[];
   technologies: Technology[];
   github?: string;
   live?: string;
@@ -30,6 +50,7 @@ export const projects: Project[] = [
       "E-commerce site for an organic soap business. Convex runs orders in real time and sends each one to WhatsApp.",
     category: "Full-Stack",
     image: nalaImage,
+    gallery: [nalaWhy, nalaStory, nalaProcess, nalaShop],
     technologies: [
       { name: "Next.js", icon: "Layers" },
       { name: "TypeScript", icon: "FileJson" },
@@ -46,6 +67,7 @@ export const projects: Project[] = [
       "8-page corporate site with scroll-triggered animation and smooth scrolling, replacing an outdated codebase.",
     category: "Frontend",
     image: momentumImage,
+    gallery: [momentumAbout, momentumServices, momentumCourses, momentumApps],
     technologies: [
       { name: "Astro", icon: "Rocket" },
       { name: "GSAP", icon: "Zap" },
@@ -61,6 +83,7 @@ export const projects: Project[] = [
       "REST API over 1.4M+ NYC taxi trips, with Chart.js dashboards of peak times, popular routes and fares.",
     category: "Full-Stack",
     image: nycImage,
+    gallery: [nycDashboard, nycTime, nycPassengers, nycPickups],
     technologies: [
       { name: "Python", icon: "Code2" },
       { name: "Flask", icon: "FlaskConical" },
@@ -74,9 +97,10 @@ export const projects: Project[] = [
     title: "Mobile Money Transaction Processor",
     slug: "mobile-money",
     description:
-      "ETL pipeline turning mobile money SMS data into queryable records, with a spending dashboard by category and time.",
+      "ETL pipeline turning mobile money SMS data into queryable records, served through a REST API.",
     category: "Full-Stack",
     image: mobileMoneyImage,
+    gallery: [momoApiTest],
     technologies: [
       { name: "Python", icon: "Code2" },
       { name: "Flask", icon: "FlaskConical" },
@@ -93,6 +117,7 @@ export const projects: Project[] = [
       "Team-built voting platform with JWT auth, email verification, live WebSocket results and an admin dashboard.",
     category: "Full-Stack",
     image: votingSystemImage,
+    gallery: [voteResults, voteAdmin, voteBallot, voteCreate],
     technologies: [
       { name: "Node.js", icon: "Server" },
       { name: "Express", icon: "Zap" },
@@ -108,6 +133,7 @@ export const projects: Project[] = [
       "Responsive, mobile-first community site for a youth empowerment initiative, deployed on Vercel.",
     category: "Frontend",
     image: braniacsImage,
+    gallery: [braniacsChallenges],
     technologies: [
       { name: "HTML", icon: "FileCode" },
       { name: "CSS", icon: "Palette" },
