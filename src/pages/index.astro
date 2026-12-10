@@ -1,12 +1,12 @@
 ---
 import Base from "@/layouts/Base.astro";
 import Footer from "@/components/layout/Footer.astro";
-import { Navbar } from "@/components/layout/Navbar";
+import Navbar from "@/components/layout/Navbar.astro";
 import { Hero } from "@/components/sections/Hero";
-import { About } from "@/components/sections/About";
-import { Experience } from "@/components/sections/Experience";
+import About from "@/components/sections/About.astro";
+import Experience from "@/components/sections/Experience.astro";
 import { HorizontalWorkReel } from "@/components/sections/HorizontalWorkReel";
-import { Contact } from "@/components/sections/Contact";
+import Contact from "@/components/sections/Contact.astro";
 
 // Section colors for brand name color changes on scroll
 const sectionColors = [
@@ -19,13 +19,13 @@ const sectionColors = [
 ---
 
 <Base>
-  <Navbar client:load sectionColors={sectionColors} />
+  <Navbar sectionColors={sectionColors} />
   <main>
     <Hero client:load />
-    <About client:load />
+    <About />
     <HorizontalWorkReel client:load />
-    <Experience client:load />
-    <Contact client:load />
+    <Experience />
+    <Contact />
   </main>
   <Footer />
 </Base>

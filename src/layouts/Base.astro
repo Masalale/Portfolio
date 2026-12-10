@@ -26,8 +26,10 @@ const description =
     <script>
       import { ScrollTrigger } from "gsap/ScrollTrigger";
       import { getLenis } from "../lib/smooth-scroll";
+      import { initReveal } from "../lib/reveal";
 
       getLenis();
+      initReveal();
       window.addEventListener("load", () => ScrollTrigger.refresh());
     </script>
   </body>

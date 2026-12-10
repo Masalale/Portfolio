@@ -1,0 +1,22 @@
+---
+import type { LucideIcon } from "lucide-react";
+
+interface Props {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  external?: boolean;
+}
+
+const { href, label, icon: Icon, external } = Astro.props;
+---
+
+<a
+  href={href}
+  class="social-link"
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+>
+  <Icon size={20} style={{ marginRight: "0.5rem" }} />
+  {label}
+</a>
