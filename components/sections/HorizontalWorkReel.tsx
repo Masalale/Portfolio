@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, Project } from "@/data/projects";
 import { WorkCard } from "@/components/ui/WorkCard";
 import { CaseStudyModal } from "@/components/ui/CaseStudyModal";
+import { useLenis } from "@/components/providers/LenisProvider";
 import { Plus } from "lucide-react";
 
 // Register ScrollTrigger plugin
@@ -19,49 +20,23 @@ export function HorizontalWorkReel() {
     const titleRef = useRef<HTMLHeadingElement>(null);
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [clickedCardRect, setClickedCardRect] = useState<DOMRect | null>(null);
+    const { lenis } = useLenis();
 
-    // Handle project click - open modal with animation origin
-    const handleProjectClick = useCallback((project: Project, cardElement: HTMLElement) => {
-        const rect = cardElement.getBoundingClientRect();
-        setClickedCardRect(rect);
+    // Open the case-study modal and freeze page scrolling behind it
+    const handleProjectClick = useCallback((project: Project) => {
         setSelectedProject(project);
         setIsModalOpen(true);
+        lenis?.stop();
         document.body.style.overflow = "hidden";
-    }, []);
+    }, [lenis]);
 
-    // Handle modal close
+    // Called by the modal once its exit animation has finished
     const handleCloseModal = useCallback(() => {
         setIsModalOpen(false);
-        setTimeout(() => {
-            setSelectedProject(null);
-            setClickedCardRect(null);
-        }, 500); // Wait for exit animation
+        setSelectedProject(null);
+        lenis?.start();
         document.body.style.overflow = "";
-    }, []);
-
-    // Close modal on scroll
-    useEffect(() => {
-        if (!isModalOpen) return;
-
-        const scrollStartY = window.scrollY;
-
-        const handleScroll = () => {
-            const scrollDelta = Math.abs(window.scrollY - scrollStartY);
-            if (scrollDelta > 30) {
-                handleCloseModal();
-            }
-        };
-
-        const timeout = setTimeout(() => {
-            window.addEventListener("scroll", handleScroll, { passive: true });
-        }, 100);
-
-        return () => {
-            clearTimeout(timeout);
-            window.removeEventListener("scroll", handleScroll);
-        };
-    }, [isModalOpen, handleCloseModal]);
+    }, [lenis]);
 
     useEffect(() => {
         const section = sectionRef.current;
@@ -174,7 +149,6 @@ export function HorizontalWorkReel() {
                 project={selectedProject}
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
-                originRect={clickedCardRect}
             />
         </>
     );

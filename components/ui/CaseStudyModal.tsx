@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Project } from "@/data/projects";
-import { Github, ExternalLink } from "lucide-react";
+import { Github, ExternalLink, X } from "lucide-react";
 import { gsap } from "gsap";
 import { getIcon } from "@/utils/getIcon";
 
@@ -11,10 +11,9 @@ interface CaseStudyModalProps {
     project: Project | null;
     isOpen: boolean;
     onClose: () => void;
-    originRect: DOMRect | null;
 }
 
-export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStudyModalProps) {
+export function CaseStudyModal({ project, isOpen, onClose }: CaseStudyModalProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
@@ -107,28 +106,6 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
         }
     }, [isOpen, handleClose]);
 
-    // Scroll/wheel to close
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const handleWheel = (e: WheelEvent) => {
-            // Any scroll triggers close
-            if (Math.abs(e.deltaY) > 10) {
-                handleClose();
-            }
-        };
-
-        // Delay to prevent immediate close on open
-        const timeout = setTimeout(() => {
-            window.addEventListener("wheel", handleWheel, { passive: true });
-        }, 500);
-
-        return () => {
-            clearTimeout(timeout);
-            window.removeEventListener("wheel", handleWheel);
-        };
-    }, [isOpen, handleClose]);
-
     if (!(isOpen || isClosing) || !project) return null;
 
     return (
@@ -141,7 +118,23 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
             />
 
             {/* Modal content - fits viewport */}
-            <div ref={contentRef} className="case-study-compact">
+            <div
+                ref={contentRef}
+                className="case-study-compact"
+                role="dialog"
+                aria-modal="true"
+                aria-label={project.title}
+                data-lenis-prevent
+            >
+                <button
+                    type="button"
+                    className="case-study-compact-close"
+                    onClick={handleClose}
+                    aria-label="Close"
+                >
+                    <X size={22} />
+                </button>
+
                 {/* Left side - Image */}
                 <div className="case-study-compact-image">
                     <Image
