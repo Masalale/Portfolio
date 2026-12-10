@@ -28,8 +28,8 @@ export function Hero() {
         </h2>
         </div>
         <p className="hero-description text-sage leading-relaxed mb-12 max-w-[600px] mx-auto">
-          Building scalable solutions through Python, web development, and system
-          administration. Transforming business challenges into technical opportunities.
+          Building fast, animated web experiences with Next.js, Astro and Convex,
+          backed by hands-on IT and systems experience.
         </p>
         <div className="flex gap-6 justify-center flex-wrap mt-8 md:flex-col md:items-center">
           <a href="#contact" className="btn btn-outline" onClick={handleContactClick}>
