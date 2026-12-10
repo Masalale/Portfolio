@@ -22,29 +22,30 @@ export function useScrollReveal(
       })
       .filter(Boolean) as HTMLElement[];
 
-    elements.forEach((el) => {
-      // Set initial state
-      gsap.set(el, {
-        opacity: 0,
-        y: 30,
-      });
+    const ctx = gsap.context(() => {
+      elements.forEach((el) => {
+        // Set initial state
+        gsap.set(el, {
+          opacity: 0,
+          y: 30,
+        });
 
-      // Create scroll trigger animation
-      gsap.to(el, {
-        opacity: 1,
-        y: 0,
-        duration: 0.6,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 80%",
-          toggleActions: "play none none none",
-        },
+        // Create scroll trigger animation
+        gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+        });
       });
     });
 
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
+    // Only this hook's own tweens and triggers
+    return () => ctx.revert();
   }, [refs]);
 }
