@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Project } from "@/data/projects";
 import { Github, ExternalLink } from "lucide-react";
@@ -19,14 +19,13 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
     const contentRef = useRef<HTMLDivElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
-    const [isVisible, setIsVisible] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
     const isClosingRef = useRef(false);
 
     // Open animation
     useEffect(() => {
         if (!isOpen || !project) return;
 
-        setIsVisible(true);
         isClosingRef.current = false;
 
         const raf = requestAnimationFrame(() => {
@@ -62,14 +61,14 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
     }, [isOpen, project]);
 
     // Close with animation
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         if (isClosingRef.current) return;
         isClosingRef.current = true;
 
         const content = contentRef.current;
         const overlay = overlayRef.current;
         if (!content || !overlay) {
-            setIsVisible(false);
+            isClosingRef.current = false;
             onClose();
             return;
         }
@@ -78,10 +77,11 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
             timelineRef.current.kill();
         }
 
+        setIsClosing(true);
         timelineRef.current = gsap.timeline({
             defaults: { duration: 0.4, ease: "power3.in" },
             onComplete: () => {
-                setIsVisible(false);
+                setIsClosing(false);
                 isClosingRef.current = false;
                 onClose();
             }
@@ -94,22 +94,22 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
                 y: 30,
             }, 0)
             .to(overlay, { opacity: 0, duration: 0.35 }, 0.1);
-    };
+    }, [onClose]);
 
     // Escape key to close
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === "Escape") handleClose();
         };
-        if (isVisible) {
+        if (isOpen) {
             window.addEventListener("keydown", handleEscape);
             return () => window.removeEventListener("keydown", handleEscape);
         }
-    }, [isVisible]);
+    }, [isOpen, handleClose]);
 
     // Scroll/wheel to close
     useEffect(() => {
-        if (!isVisible) return;
+        if (!isOpen) return;
 
         const handleWheel = (e: WheelEvent) => {
             // Any scroll triggers close
@@ -127,9 +127,9 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
             clearTimeout(timeout);
             window.removeEventListener("wheel", handleWheel);
         };
-    }, [isVisible]);
+    }, [isOpen, handleClose]);
 
-    if (!isVisible || !project) return null;
+    if (!(isOpen || isClosing) || !project) return null;
 
     return (
         <div ref={containerRef} className="case-study-fullscreen open">
@@ -174,15 +174,17 @@ export function CaseStudyModal({ project, isOpen, onClose, originRect }: CaseStu
 
                     {/* Actions */}
                     <div className="case-study-compact-actions">
-                        <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="case-study-compact-btn primary"
-                        >
-                            <Github size={18} />
-                            GitHub
-                        </a>
+                        {project.github && (
+                            <a
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="case-study-compact-btn primary"
+                            >
+                                <Github size={18} />
+                                GitHub
+                            </a>
+                        )}
                         {project.live && (
                             <a
                                 href={project.live}

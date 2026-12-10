@@ -44,7 +44,7 @@ export function HorizontalWorkReel() {
     useEffect(() => {
         if (!isModalOpen) return;
 
-        let scrollStartY = window.scrollY;
+        const scrollStartY = window.scrollY;
 
         const handleScroll = () => {
             const scrollDelta = Math.abs(window.scrollY - scrollStartY);

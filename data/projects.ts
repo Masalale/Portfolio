@@ -20,7 +20,7 @@ export interface Project {
   image: string | StaticImageData;
   technologies: Technology[];
   skills: string[];
-  github: string;
+  github?: string;
   live?: string;
   projectIcon: string;
 }
@@ -65,7 +65,6 @@ The 8-page site features a polished dark theme, animated page transitions, respo
       { name: "Tailwind", icon: "Wind" },
     ],
     skills: ["Frontend Development", "Animation", "Performance Optimization", "UI/UX"],
-    github: "",
     live: "https://momentumcollective.info",
   },
   {

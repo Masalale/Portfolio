@@ -53,15 +53,17 @@ export default async function ProjectPage({ params }: PageProps) {
 
                         {/* Action Buttons */}
                         <div className="case-study-actions">
-                            <a
-                                href={project.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="case-study-btn primary"
-                            >
-                                <Github size={18} />
-                                View on GitHub
-                            </a>
+                            {project.github && (
+                                <a
+                                    href={project.github}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="case-study-btn primary"
+                                >
+                                    <Github size={18} />
+                                    View on GitHub
+                                </a>
+                            )}
                             {project.live && (
                                 <a
                                     href={project.live}
@@ -135,15 +137,17 @@ export default async function ProjectPage({ params }: PageProps) {
                         <h3>Interested in this project?</h3>
                         <p>Check out the source code or get in touch to discuss similar work.</p>
                         <div className="case-study-actions">
-                            <a
-                                href={project.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="case-study-btn primary"
-                            >
-                                <Github size={18} />
-                                View Source Code
-                            </a>
+                            {project.github && (
+                                <a
+                                    href={project.github}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="case-study-btn primary"
+                                >
+                                    <Github size={18} />
+                                    View Source Code
+                                </a>
+                            )}
                             <Link href="/#contact" className="case-study-btn secondary">
                                 <Mail size={18} />
                                 Get in Touch

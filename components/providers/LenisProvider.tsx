@@ -45,6 +45,8 @@ export function LenisProvider({ children }: LenisProviderProps) {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Lenis is browser-only, so it must be created after mount and exposed via state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLenis(instance);
 
     return () => {
