@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
-import profileImage from "@/public/images/IMG-20250122-WA0025.jpg";
+import profileImage from "@/public/images/profile.jpg";
 
 export function About() {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -29,7 +29,7 @@ export function About() {
       <style>{`
         .neon-card {
           width: 300px;
-          aspect-ratio: 1 / 1;
+          aspect-ratio: 4 / 5;
           border: 0.25rem solid rgb(255 255 255 / 15%);
           border-radius: 1rem;
           cursor: pointer;
@@ -82,7 +82,7 @@ export function About() {
                 alt="Clarence Chomba"
                 className="neon-img"
                 width={300}
-                height={300}
+                height={375}
                 loading="lazy"
               />
             </div>
