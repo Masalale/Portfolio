@@ -18,10 +18,10 @@ export function About() {
         <defs>
           <filter id="neon-glitch">
             <feTurbulence baseFrequency="0.7,0.8" seed="0" type="fractalNoise" result="static">
-              <animate attributeName="seed" values="0;100" dur="800ms" repeatCount="1" begin="about-photo-card.mouseenter" />
+              <animate attributeName="seed" values="0;100" dur="800ms" repeatCount="1" begin="aboutPhotoCard.mouseenter" />
             </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="static" scale="0">
-              <animate attributeName="scale" values="0;40;0" dur="800ms" repeatCount="1" begin="about-photo-card.mouseenter" />
+              <animate attributeName="scale" values="0;40;0" dur="800ms" repeatCount="1" begin="aboutPhotoCard.mouseenter" />
             </feDisplacementMap>
           </filter>
         </defs>
@@ -76,7 +76,7 @@ export function About() {
             </p>
           </div>
           <div className="flex justify-center items-center">
-            <div className="neon-card" id="about-photo-card">
+            <div className="neon-card" id="aboutPhotoCard">
               <Image
                 src={profileImage}
                 alt="Clarence Chomba"
