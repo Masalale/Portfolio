@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { projects } from "@/data/projects";
+import type { ResolvedProject } from "@/lib/resolve-images";
 import { WorkCard } from "@/components/ui/WorkCard";
 import { ProjectSlideshow } from "@/components/ui/ProjectSlideshow";
 import { getLenis } from "@/lib/smooth-scroll";
@@ -21,7 +21,11 @@ interface OpenState {
     rect: DOMRect;
 }
 
-export function HorizontalWorkReel() {
+interface HorizontalWorkReelProps {
+    projects: ResolvedProject[];
+}
+
+export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -323,7 +327,7 @@ export function HorizontalWorkReel() {
                     onClick={() => heroRef.current && openAt(0, heroRef.current.getBoundingClientRect())}
                     aria-label={`Open ${first.title}`}
                 >
-                    <img src={first.image.src} alt="" className="work-hero-img" style={FILL_STYLE} decoding="async" loading="eager" fetchPriority="high" />
+                    <img src={first.image.src} srcSet={first.image.srcSet} sizes="100vw" alt="" className="work-hero-img" style={FILL_STYLE} decoding="async" loading="eager" fetchPriority="high" />
                     <span ref={heroScrimRef} className="work-hero-scrim" />
                 </button>
 
@@ -338,7 +342,7 @@ export function HorizontalWorkReel() {
                     <div ref={thumbsRef} className="work-thumbs" aria-hidden="true">
                         {projects.map((project) => (
                             <span key={project.slug} className="work-thumb">
-                                <img src={project.image.src} alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
+                                <img src={project.image.src} srcSet={project.image.srcSet} sizes="64px" alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
                             </span>
                         ))}
                     </div>

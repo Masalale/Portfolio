@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import profileImage from "@/assets/images/profile.jpg";
 ---
 
@@ -61,12 +62,15 @@ import profileImage from "@/assets/images/profile.jpg";
       </div>
       <div class="flex justify-center items-center">
         <div class="neon-card" id="aboutPhotoCard">
-          <img
-            src={profileImage.src}
+          <Image
+            src={profileImage}
             alt="Clarence Chomba"
             class="neon-img"
-            width="300"
-            height="375"
+            width={300}
+            height={375}
+            densities={[1, 2]}
+            format="webp"
+            quality={85}
             decoding="async"
             loading="lazy"
             style="color: transparent"

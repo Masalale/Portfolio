@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ArrowDown, ArrowLeft, ExternalLink, Github, X } from "lucide-react";
-import type { Project } from "@/data/projects";
+import type { ResolvedProject } from "@/lib/resolve-images";
 import { getIcon } from "@/utils/getIcon";
 import { FILL_STYLE } from "@/lib/img";
 
 interface ProjectSlideshowProps {
-    projects: Project[];
+    projects: ResolvedProject[];
     startIndex: number;
     /** Where the clicked card (or hero) is on screen; the slide grows from it */
     originRect: DOMRect;
@@ -267,6 +267,8 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
                 >
                     <img
                         src={p.image.src}
+                        srcSet={p.image.srcSet}
+                        sizes="100vw"
                         alt=""
                         className="slideshow-img"
                         style={FILL_STYLE}
@@ -304,7 +306,7 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
                             onClick={() => goTo(i, i > indexRef.current ? 1 : -1)}
                             aria-label={`Show ${p.title}`}
                         >
-                            <img src={p.image.src} alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
+                            <img src={p.image.src} srcSet={p.image.srcSet} sizes="64px" alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
                         </button>
                     ))}
                 </div>
@@ -318,7 +320,7 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
 }
 
 interface ProjectViewProps {
-    project: Project;
+    project: ResolvedProject;
     index: number;
     total: number;
     onBack: () => void;
@@ -379,6 +381,8 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                 <div className="pv-hero-media">
                     <img
                         src={project.image.src}
+                        srcSet={project.image.srcSet}
+                        sizes="62vw"
                         alt={project.title}
                         className="pv-hero-img"
                         style={FILL_STYLE}
@@ -431,6 +435,8 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                             <figure key={i} data-pv-item>
                                 <img
                                     src={img.src}
+                                    srcSet={img.srcSet}
+                                    sizes="(max-width: 768px) 100vw, 1100px"
                                     alt={`${project.title} screenshot ${i + 2}`}
                                     width={img.width}
                                     height={img.height}
@@ -451,7 +457,7 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                                 onClick={() => scrollToItem(i)}
                                 aria-label={`Go to screenshot ${i + 1}`}
                             >
-                                <img src={img.src} alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
+                                <img src={img.src} srcSet={img.srcSet} sizes="56px" alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
                             </button>
                         ))}
                     </nav>

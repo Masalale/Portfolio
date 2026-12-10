@@ -7,6 +7,10 @@ import About from "@/components/sections/About.astro";
 import Experience from "@/components/sections/Experience.astro";
 import { HorizontalWorkReel } from "@/components/sections/HorizontalWorkReel";
 import Contact from "@/components/sections/Contact.astro";
+import { projects } from "@/data/projects";
+import { resolveProjects } from "@/lib/resolve-images";
+
+const resolved = await resolveProjects(projects);
 
 // Section colors for brand name color changes on scroll
 const sectionColors = [
@@ -23,7 +27,7 @@ const sectionColors = [
   <main>
     <Hero client:load />
     <About />
-    <HorizontalWorkReel client:load />
+    <HorizontalWorkReel client:load projects={resolved} />
     <Experience />
     <Contact />
   </main>

@@ -1,8 +1,8 @@
-import type { Project } from "@/data/projects";
+import type { ResolvedProject } from "@/lib/resolve-images";
 import { FILL_STYLE } from "@/lib/img";
 
 interface WorkCardProps {
-    project: Project;
+    project: ResolvedProject;
     index: number;
     onOpen: (index: number) => void;
 }
@@ -26,6 +26,8 @@ export function WorkCard({ project, index, onOpen }: WorkCardProps) {
             <span className="work-card-inner">
                 <img
                     src={project.image.src}
+                    srcSet={project.image.srcSet}
+                    sizes="(max-width: 768px) 90vw, 40vh"
                     alt=""
                     className="work-card-img"
                     style={FILL_STYLE}
