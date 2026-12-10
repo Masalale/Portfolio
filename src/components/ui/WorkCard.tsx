@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Project } from "@/data/projects";
+import type { Project } from "@/data/projects";
 
 interface WorkCardProps {
     project: Project;

@@ -1,5 +1,5 @@
 import * as Icons from "lucide-react";
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 /**
  * Resolves a Lucide icon by name

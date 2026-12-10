@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
-import profileImage from "@/public/images/profile.jpg";
+import profileImage from "@/assets/images/profile.jpg";
 
 export function About() {
   const titleRef = useRef<HTMLHeadingElement>(null);

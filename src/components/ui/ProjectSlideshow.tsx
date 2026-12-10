@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ArrowDown, ArrowLeft, ExternalLink, Github, X } from "lucide-react";
-import { Project } from "@/data/projects";
+import type { Project } from "@/data/projects";
 import { getIcon } from "@/utils/getIcon";
 
 interface ProjectSlideshowProps {

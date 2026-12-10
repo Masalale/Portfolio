@@ -37,7 +37,7 @@ The migration is done when:
 | `@tailwindcss/vite` | none | 4.3.5 | Replaces `@tailwindcss/postcss`. |
 | `tailwindcss` | 4.1.17 | 4.3.x | |
 | `react`, `react-dom` | 19.2.7 | 19.2.x | |
-| `gsap` | 3.13.0 | 3.13.0 (pinned) | Latest is 3.15.1. Pinned so motion stays identical. Bump later as its own change. |
+| `gsap` | 3.14.1 | 3.14.1 (pinned) | Latest is 3.15.1. Pinned so motion stays identical. Bump later as its own change. |
 | `@gsap/react` | 2.1.2 | 2.1.2 (pinned) | |
 | `lenis` | 1.3.15 | 1.3.15 (pinned) | Latest is 1.3.30. Pinned for identical scroll feel. |
 | `lucide-react` | 0.556.0 | 0.556.0 (pinned) | 1.x removed `Github` and `Linkedin`, so upgrading would mean leaving Lucide. See §8. |

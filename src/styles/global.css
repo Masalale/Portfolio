@@ -14,8 +14,8 @@
     --color-cream: #EFE9E1;
 
     /* Custom Font Families */
-    --font-primary: "Boliens", serif;
-    --font-brand: "CharimaShareneDemo", serif;
+    --font-primary: var(--font-boliens), serif;
+    --font-brand: var(--font-charima), serif;
     --font-body: var(--font-body-family), Georgia, "Times New Roman", serif;
 
     /* Custom Shadows */
@@ -34,20 +34,6 @@
 /* ============================================
    Custom Fonts
    ============================================ */
-
-@font-face {
-    font-family: 'Boliens';
-    src: url('/Portfolio/fonts/Boliens.otf') format('opentype'),
-        url('/fonts/Boliens.otf') format('opentype');
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'CharimaShareneDemo';
-    src: url('/Portfolio/fonts/CharimaShareneDemoRegular-BF684fd6b53af68.ttf') format('truetype'),
-        url('/fonts/CharimaShareneDemoRegular-BF684fd6b53af68.ttf') format('truetype');
-    font-display: swap;
-}
 
 /* ============================================
    CSS Variables (for gradients & complex values)
