@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ArrowDown, ArrowLeft, ExternalLink, Github, X } from "lucide-react";
+import Lenis from "lenis";
+import { ArrowDown, ArrowLeft, ExternalLink, Github } from "lucide-react";
 import type { ResolvedProject } from "@/lib/resolve-images";
 import { getIcon } from "@/utils/getIcon";
 import { FILL_STYLE } from "@/lib/img";
@@ -44,6 +45,12 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
         const ctx = gsap.context(() => {
             gsap.set(slide, { autoAlpha: 1, zIndex: 2 });
             gsap.fromTo(bgRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: "power2.out" });
+            // Cards have no scrim, so darken gradually instead of on the first frame
+            gsap.fromTo(
+                slide.querySelector(".slideshow-scrim"),
+                { opacity: 0 },
+                { opacity: 1, duration: 0.9, ease: "power2.inOut" }
+            );
             gsap.fromTo(
                 slide,
                 {
@@ -136,16 +143,20 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
             onClosed();
             return;
         }
+        // End looking exactly like the card (no scrim, same shadow) so the
+        // hand-over to the filmstrip has no visible pop
         gsap.to(slide, {
             left: rect.left,
             top: rect.top,
             width: rect.width,
             height: rect.height,
             borderRadius: 8,
+            boxShadow: "0 10px 40px rgba(17, 16, 15, 0.12)",
             duration: 0.85,
             ease: "power3.inOut",
             onComplete: onClosed,
         });
+        gsap.to(slide.querySelector(".slideshow-scrim"), { opacity: 0, duration: 0.7, ease: "power2.inOut" });
         gsap.to(bgRef.current, { autoAlpha: 0, duration: 0.45, delay: 0.35, ease: "power2.in" });
     }, [getReturnRect, onClosed]);
 
@@ -190,16 +201,18 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
         });
     }, []);
 
-    // Wheel, keys and swipes
+    // Wheel, keys and swipes: up/down returns to the filmstrip, left/right switches project
     useEffect(() => {
         const root = rootRef.current;
         if (!root) return;
 
         const onWheel = (e: WheelEvent) => {
             if (detailOpen) return;
-            const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-            if (Math.abs(d) < 20) return;
-            step(d > 0 ? 1 : -1);
+            if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+                if (Math.abs(e.deltaY) >= 20) close();
+            } else if (Math.abs(e.deltaX) >= 20) {
+                step(e.deltaX > 0 ? 1 : -1);
+            }
         };
 
         const onKey = (e: KeyboardEvent) => {
@@ -210,8 +223,9 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
                 return;
             }
             if (detailOpen) return;
-            if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) step(1);
-            else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) step(-1);
+            if (e.key === "ArrowRight") step(1);
+            else if (e.key === "ArrowLeft") step(-1);
+            else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) close();
             else if (e.key === "Enter") openDetail();
         };
 
@@ -227,7 +241,7 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
             const dy = e.clientY - sy;
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 50) return;
             if (Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-            else step(dy < 0 ? 1 : -1);
+            else close();
         };
 
         root.addEventListener("wheel", onWheel, { passive: true });
@@ -281,17 +295,16 @@ export function ProjectSlideshow({ projects, startIndex, originRect, getReturnRe
             ))}
 
             <div ref={uiRef} className="slideshow-ui">
-                <button type="button" className="slideshow-close" onClick={close}>
-                    <X size={16} />
-                    All work
+                <button type="button" className="slideshow-plus slideshow-plus-left" onClick={() => step(-1)} aria-label="Previous project">
+                    +
                 </button>
-
-                <span className="slideshow-plus slideshow-plus-left" aria-hidden="true">+</span>
                 <button ref={titleRef} type="button" className="slideshow-title" onClick={openDetail}>
                     <span className="slideshow-title-text">{project.title}</span>
                     <span className="slideshow-title-hint">View project</span>
                 </button>
-                <span className="slideshow-plus slideshow-plus-right" aria-hidden="true">+</span>
+                <button type="button" className="slideshow-plus slideshow-plus-right" onClick={() => step(1)} aria-label="Next project">
+                    +
+                </button>
 
                 <div className="slideshow-counter" aria-hidden="true">
                     {index + 1}&nbsp;—&nbsp;{n}
@@ -331,6 +344,8 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
     const images = [project.image, ...(project.gallery ?? [])];
     const hasGallery = images.length > 1;
     const scrollerRef = useRef<HTMLDivElement | null>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const lenisRef = useRef<Lenis | null>(null);
     const [active, setActive] = useState(0);
 
     const setRefs = (el: HTMLDivElement | null) => {
@@ -339,32 +354,54 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
         else if (ref) (ref as React.RefObject<HTMLDivElement | null>).current = el;
     };
 
-    // Highlight the minimap item nearest the middle of the screen
+    // Smooth-scroll the view with its own Lenis (the page's one is stopped)
+    // and highlight the minimap item nearest the middle of the screen
     useEffect(() => {
-        const scroller = scrollerRef.current;
-        if (!scroller || !hasGallery) return;
-        const onScroll = () => {
-            const items = Array.from(scroller.querySelectorAll<HTMLElement>("[data-pv-item]"));
-            const mid = window.innerHeight / 2;
-            let best = 0;
-            let bestDist = Infinity;
-            items.forEach((el, i) => {
-                const r = el.getBoundingClientRect();
-                const d = Math.abs(r.top + r.height / 2 - mid);
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = i;
-                }
+        const wrapper = scrollerRef.current;
+        const content = contentRef.current;
+        if (!wrapper || !content) return;
+
+        const lenis = new Lenis({
+            wrapper,
+            content,
+            autoRaf: true,
+            duration: 1.2,
+            easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+        });
+        lenisRef.current = lenis;
+
+        if (hasGallery) {
+            const items = Array.from(content.querySelectorAll<HTMLElement>("[data-pv-item]"));
+            lenis.on("scroll", () => {
+                const mid = window.innerHeight / 2;
+                let best = 0;
+                let bestDist = Infinity;
+                items.forEach((el, i) => {
+                    const r = el.getBoundingClientRect();
+                    const d = Math.abs(r.top + r.height / 2 - mid);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        best = i;
+                    }
+                });
+                setActive(best);
             });
-            setActive(best);
+        }
+
+        return () => {
+            lenis.destroy();
+            lenisRef.current = null;
         };
-        scroller.addEventListener("scroll", onScroll, { passive: true });
-        return () => scroller.removeEventListener("scroll", onScroll);
     }, [hasGallery]);
 
     const scrollToItem = (i: number) => {
-        const el = scrollerRef.current?.querySelectorAll<HTMLElement>("[data-pv-item]")[i];
-        el?.scrollIntoView({ behavior: "smooth", block: i === 0 ? "start" : "center" });
+        const el = contentRef.current?.querySelectorAll<HTMLElement>("[data-pv-item]")[i];
+        const wrapper = scrollerRef.current;
+        if (!el || !wrapper) return;
+        // Centre each screenshot (the first item starts at the top)
+        const offset = i === 0 ? 0 : Math.min(0, -(wrapper.clientHeight - el.offsetHeight) / 2);
+        lenisRef.current?.scrollTo(el, { offset });
     };
 
     return (
@@ -377,59 +414,59 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                 {index + 1}&nbsp;—&nbsp;{total}
             </div>
 
-            <section className="pv-hero" data-pv-item>
-                <div className="pv-hero-media">
-                    <img
-                        src={project.image.src}
-                        srcSet={project.image.srcSet}
-                        sizes="62vw"
-                        alt={project.title}
-                        className="pv-hero-img"
-                        style={FILL_STYLE}
-                        decoding="async"
-                        loading="lazy"
-                    />
-                </div>
-                <div className="pv-hero-info">
-                    <span className="pv-category">{project.category}</span>
-                    <h2 className="pv-title">{project.title}</h2>
-                    <p className="pv-desc">{project.description}</p>
-                    <ul className="pv-tech">
-                        {project.technologies.map((tech) => {
-                            const Icon = getIcon(tech.icon);
-                            return (
-                                <li key={tech.name}>
-                                    <Icon size={15} />
-                                    {tech.name}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    <div className="pv-actions">
-                        {project.github && (
-                            <a href={project.github} target="_blank" rel="noopener noreferrer" className="pv-btn primary">
-                                <Github size={17} />
-                                GitHub
-                            </a>
-                        )}
-                        {project.live && (
-                            <a href={project.live} target="_blank" rel="noopener noreferrer" className="pv-btn secondary">
-                                <ExternalLink size={17} />
-                                Live site
-                            </a>
+            <div ref={contentRef}>
+                <section className="pv-hero" data-pv-item>
+                    <div className="pv-hero-media">
+                        <img
+                            src={project.image.src}
+                            srcSet={project.image.srcSet}
+                            sizes="62vw"
+                            alt={project.title}
+                            className="pv-hero-img"
+                            style={FILL_STYLE}
+                            decoding="async"
+                            loading="lazy"
+                        />
+                    </div>
+                    <div className="pv-hero-info">
+                        <span className="pv-category">{project.category}</span>
+                        <h2 className="pv-title">{project.title}</h2>
+                        <p className="pv-desc">{project.description}</p>
+                        <ul className="pv-tech">
+                            {project.technologies.map((tech) => {
+                                const Icon = getIcon(tech.icon);
+                                return (
+                                    <li key={tech.name}>
+                                        <Icon size={15} />
+                                        {tech.name}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        <div className="pv-actions">
+                            {project.github && (
+                                <a href={project.github} target="_blank" rel="noopener noreferrer" className="pv-btn primary">
+                                    <Github size={17} />
+                                    GitHub
+                                </a>
+                            )}
+                            {project.live && (
+                                <a href={project.live} target="_blank" rel="noopener noreferrer" className="pv-btn secondary">
+                                    <ExternalLink size={17} />
+                                    Live site
+                                </a>
+                            )}
+                        </div>
+                        {hasGallery && (
+                            <span className="pv-scroll">
+                                Scroll down
+                                <ArrowDown size={14} />
+                            </span>
                         )}
                     </div>
-                    {hasGallery && (
-                        <span className="pv-scroll">
-                            Scroll down
-                            <ArrowDown size={14} />
-                        </span>
-                    )}
-                </div>
-            </section>
+                </section>
 
-            {hasGallery && (
-                <>
+                {hasGallery && (
                     <section className="pv-gallery">
                         {images.slice(1).map((img, i) => (
                             <figure key={i} data-pv-item>
@@ -447,21 +484,23 @@ function ProjectView({ project, index, total, onBack, ref }: ProjectViewProps) {
                             </figure>
                         ))}
                     </section>
+                )}
+            </div>
 
-                    <nav className="pv-minimap" aria-label="Screenshots">
-                        {images.map((img, i) => (
-                            <button
-                                key={i}
-                                type="button"
-                                className={i === active ? "is-active" : undefined}
-                                onClick={() => scrollToItem(i)}
-                                aria-label={`Go to screenshot ${i + 1}`}
-                            >
-                                <img src={img.src} srcSet={img.srcSet} sizes="56px" alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
-                            </button>
-                        ))}
-                    </nav>
-                </>
+            {hasGallery && (
+                <nav className="pv-minimap" aria-label="Screenshots">
+                    {images.map((img, i) => (
+                        <button
+                            key={i}
+                            type="button"
+                            className={i === active ? "is-active" : undefined}
+                            onClick={() => scrollToItem(i)}
+                            aria-label={`Go to screenshot ${i + 1}`}
+                        >
+                            <img src={img.src} srcSet={img.srcSet} sizes="56px" alt="" style={FILL_STYLE} decoding="async" loading="lazy" />
+                        </button>
+                    ))}
+                </nav>
             )}
         </div>
     );

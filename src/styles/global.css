@@ -327,6 +327,7 @@
     color: var(--burgundy);
     z-index: 6;
     pointer-events: none;
+    will-change: transform, opacity;
 }
 
 .work-hero-ui {
@@ -355,7 +356,8 @@
     transform: translate(-50%, -50%);
     color: var(--gold);
     opacity: 0;
-    z-index: 3;
+    /* Above the shrinking hero, so it fades in rather than popping at the hand-off */
+    z-index: 5;
     pointer-events: none;
 }
 
@@ -408,8 +410,34 @@
     overflow: hidden;
     padding: 0;
     border: 0;
-    background: var(--taupe);
+    background: none;
     cursor: pointer;
+}
+
+/* Clipped (frame) and scaled (media) while the hero shrinks into card 1 */
+.work-hero-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--taupe);
+    container-type: size;
+}
+
+/* The media box has the image's own shape and covers the screen, so the
+   image never crops itself; only the frame's clip crops it. A screen-shaped
+   box would leave bands once scaled down to the card. */
+.work-hero-media {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100cqw, calc(100cqh * var(--hero-ar, 1.6)));
+    height: max(100cqh, calc(100cqw / var(--hero-ar, 1.6)));
+    translate: -50% -50%;
+}
+
+.work-hero-media,
+.work-hero-img {
+    will-change: transform;
 }
 
 .work-hero-img {
@@ -465,6 +493,23 @@
     color: #fff;
     opacity: 0.85;
     pointer-events: none;
+}
+
+/* In the slideshow the + marks switch projects */
+.slideshow .slideshow-plus {
+    padding: 1rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    transition:
+        opacity 0.3s ease,
+        scale 0.3s ease;
+}
+
+.slideshow .slideshow-plus:hover {
+    opacity: 1;
+    scale: 1.35;
 }
 
 .work-plus-left,
@@ -620,32 +665,9 @@
     pointer-events: none;
 }
 
-.slideshow-close,
 .slideshow-title,
 .slideshow-thumbs {
     pointer-events: auto;
-}
-
-.slideshow-close {
-    position: absolute;
-    top: 1.5rem;
-    right: 2rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 1.1rem;
-    border: 0;
-    border-radius: 999px;
-    background: rgba(239, 233, 225, 0.92);
-    color: var(--burgundy);
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.slideshow-close:hover {
-    background: #fff;
 }
 
 .slideshow-title {
@@ -922,11 +944,6 @@
         right: 50%;
         transform: translateX(50%);
         bottom: 4.5rem;
-    }
-
-    .slideshow-close {
-        right: 1rem;
-        top: 1rem;
     }
 
     .pv-back {

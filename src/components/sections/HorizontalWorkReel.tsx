@@ -16,6 +16,15 @@ if (typeof window !== "undefined") {
 // the CSS stacks the cards vertically and tapping one opens the slideshow.
 const DESKTOP = "(min-width: 769px)";
 
+// The shrink and the card growth must not slow to a stop where the filmstrip
+// takes over, or steady scrolling stalls for a moment at the seam. Lenis
+// smoothing already softens the start and end of each scroll.
+const SHRINK_EASE = "none";
+const GROW_EASE = "none";
+// Lenis already smooths the scroll. Extra scrub smoothing per phase only adds
+// lag, and phases smoothed separately slow down where they meet.
+const SCRUB: boolean | number = true;
+
 interface OpenState {
     index: number;
     rect: DOMRect;
@@ -78,10 +87,12 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                 const t = count > 1 ? index / (count - 1) : 0;
                 scrollTo(travel.start + t * (travel.end - travel.start));
                 ScrollTrigger.update();
-                // Skip the scrub lag so the card is already at rest
-                introStRef.current?.getTween()?.progress(1);
-                zoomStRef.current?.getTween()?.progress(1);
-                travel.getTween()?.progress(1);
+                // Skip any scrub lag so the card is already at rest. With
+                // `scrub: true` there is no lag tween and nothing to skip.
+                for (const st of [introStRef.current, zoomStRef.current, travel]) {
+                    const lag = st?.getTween();
+                    if (lag && typeof lag.progress === "function") lag.progress(1);
+                }
             } else {
                 const r = card.getBoundingClientRect();
                 scrollTo(window.scrollY + r.top - (window.innerHeight - r.height) / 2);
@@ -91,10 +102,41 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
         [count]
     );
 
+    // The hero is clipped while it shrinks; open the slideshow from the part
+    // that is visible
+    const heroVisibleRect = () => {
+        const hero = heroRef.current;
+        if (!hero) return undefined;
+        const r = hero.getBoundingClientRect();
+        const frame = hero.querySelector<HTMLElement>(".work-hero-frame");
+        // The browser shortens the inset like a margin (1 to 4 px values)
+        const m = frame?.style.clipPath.match(/inset\(([^)]*?)(?:\s+round[^)]*)?\)/);
+        const v = m ? m[1].trim().split(/\s+/).map(parseFloat) : [];
+        if (!v.length || v.some(Number.isNaN)) return r;
+        const [t, right = t, b = t, l = right] = v;
+        return new DOMRect(r.left + l, r.top + t, r.width - l - right, r.height - t - b);
+    };
+
     const handleClosed = useCallback(() => {
         setOpen(null);
-        getLenis()?.start();
-        document.body.style.overflow = "";
+
+        // The wheel flick that closed the slideshow keeps sending events
+        // (trackpad momentum for a second or more). Hold the page still until
+        // they stop, or the filmstrip drifts away as the card lands.
+        const QUIET_MS = 200;
+        const deadline = performance.now() + 1500;
+        let timer = 0;
+        const resume = () => {
+            window.removeEventListener("wheel", onWheel);
+            document.body.style.overflow = "";
+            getLenis()?.start();
+        };
+        const onWheel = () => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(resume, performance.now() > deadline ? 0 : QUIET_MS);
+        };
+        window.addEventListener("wheel", onWheel, { passive: true });
+        timer = window.setTimeout(resume, QUIET_MS);
     }, []);
 
     useEffect(() => {
@@ -110,9 +152,11 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
         const title = titleRef.current;
         const heroUi = heroUiRef.current;
         const heroImg = hero?.querySelector<HTMLElement>(".work-hero-img");
+        const heroFrame = hero?.querySelector<HTMLElement>(".work-hero-frame");
+        const heroMedia = hero?.querySelector<HTMLElement>(".work-hero-media");
         if (
             !section || !track || !hero || !heroInfo || !heroScrim || !thumbs || !counter || !counterNum ||
-            !center || !title || !heroUi || !heroImg
+            !center || !title || !heroUi || !heroImg || !heroFrame || !heroMedia
         ) {
             return;
         }
@@ -135,6 +179,16 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
             const introDist = () => window.innerHeight;
             const zoomDist = () => window.innerHeight * 1.5;
             const radius = () => parseFloat(getComputedStyle(inners[0]).borderTopLeftRadius) || 0;
+
+            // Card 1 rests in the centre, so the hero shrinks into it with a
+            // centred clip plus an image scale (composited, no per-frame
+            // layout or image resampling). The scale takes the image from
+            // its full-screen cover size to its card cover size.
+            const imgW = Number(heroImg.getAttribute("width")) || 1;
+            const imgH = Number(heroImg.getAttribute("height")) || 1;
+            const cover = (w: number, h: number) => Math.max(w / imgW, h / imgH);
+            const insetX = () => (vw() - cardW()) / 2;
+            const insetY = () => (vh() - cardH()) / 2;
 
             // Offset from card i's resting centre to its thumbnail's centre
             const fromThumb = (i: number) => {
@@ -184,7 +238,7 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                     trigger: section,
                     start: () => pin.start,
                     end: zoomStart,
-                    scrub: 1,
+                    scrub: SCRUB,
                     invalidateOnRefresh: true,
                 },
             });
@@ -209,7 +263,7 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                     trigger: section,
                     start: zoomStart,
                     end: travelStart,
-                    scrub: 1,
+                    scrub: SCRUB,
                     invalidateOnRefresh: true,
                 },
             });
@@ -220,17 +274,20 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                 .fromTo(thumbs, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.2, ease: "none" }, 0.45)
                 .fromTo(counter, { color: "#ffffff" }, { color: "#333333", duration: 0.15, ease: "none" }, 0.75)
                 .fromTo(
-                    hero,
-                    { left: 0, top: 0, width: vw, height: vh, borderRadius: 0 },
+                    heroFrame,
+                    { clipPath: "inset(0px 0px 0px 0px round 0px)" },
                     {
-                        left: startX,
-                        top: () => (vh() - cardH()) / 2,
-                        width: cardW,
-                        height: cardH,
-                        borderRadius: radius,
+                        clipPath: () =>
+                            `inset(${insetY()}px ${insetX()}px ${insetY()}px ${insetX()}px round ${radius()}px)`,
                         duration: 0.6,
-                        ease: "power2.inOut",
+                        ease: SHRINK_EASE,
                     },
+                    0.4
+                )
+                .fromTo(
+                    heroMedia,
+                    { scale: 1 },
+                    { scale: () => cover(cardW(), cardH()) / cover(vw(), vh()), duration: 0.6, ease: SHRINK_EASE },
                     0.4
                 )
                 .fromTo(
@@ -241,7 +298,17 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                         scale: (i: number) => fromThumb(i + 1).scale,
                         autoAlpha: 0,
                     },
-                    { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.45, ease: "power2.inOut", stagger: 0.02 },
+                    // The last card lands exactly at 1, with the hero, so the
+                    // timeline has no idle tail before the filmstrip moves
+                    {
+                        x: 0,
+                        y: 0,
+                        scale: 1,
+                        autoAlpha: 1,
+                        duration: 0.5 - 0.02 * (n - 2),
+                        ease: GROW_EASE,
+                        stagger: 0.02,
+                    },
                     0.5
                 )
                 .fromTo(center, { autoAlpha: 0 }, { autoAlpha: 0.4, duration: 0.1, ease: "none" }, 0.9)
@@ -260,7 +327,7 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                         trigger: section,
                         start: travelStart,
                         end: () => travelStart() + travelDist(),
-                        scrub: 1,
+                        scrub: SCRUB,
                         invalidateOnRefresh: true,
                         onUpdate: (self) => setCounter(Math.round(self.progress * (n - 1))),
                     },
@@ -324,11 +391,33 @@ export function HorizontalWorkReel({ projects }: HorizontalWorkReelProps) {
                     ref={heroRef}
                     type="button"
                     className="work-hero"
-                    onClick={() => heroRef.current && openAt(0, heroRef.current.getBoundingClientRect())}
+                    onClick={() => {
+                        const rect = heroVisibleRect();
+                        if (rect) openAt(0, rect);
+                    }}
                     aria-label={`Open ${first.title}`}
                 >
-                    <img src={first.image.src} srcSet={first.image.srcSet} sizes="100vw" alt="" className="work-hero-img" style={FILL_STYLE} decoding="async" loading="eager" fetchPriority="high" />
-                    <span ref={heroScrimRef} className="work-hero-scrim" />
+                    <span className="work-hero-frame">
+                        <span
+                            className="work-hero-media"
+                            style={{ "--hero-ar": first.image.width / first.image.height } as React.CSSProperties}
+                        >
+                            <img
+                                src={first.image.src}
+                                srcSet={first.image.srcSet}
+                                sizes="100vw"
+                                alt=""
+                                width={first.image.width}
+                                height={first.image.height}
+                                className="work-hero-img"
+                                style={FILL_STYLE}
+                                decoding="async"
+                                loading="eager"
+                                fetchPriority="high"
+                            />
+                        </span>
+                        <span ref={heroScrimRef} className="work-hero-scrim" />
+                    </span>
                 </button>
 
                 <div ref={heroInfoRef} className="work-hero-info" aria-hidden="true">
