@@ -74,7 +74,6 @@ export const projects: Project[] = [
       { name: "Lenis", icon: "Move" },
       { name: "Tailwind", icon: "Wind" },
     ],
-    live: "https://momentumcollective.info",
   },
   {
     title: "NYC Urban Mobility Data Explorer",
